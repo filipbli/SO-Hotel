@@ -17,15 +17,15 @@ enum class StanPokoju {
 };
 
 struct Pokoj {
-    int numer,
-    TypPokoju typ,
-    int pojemnosc,
-    int liczbaGosci,
-    double cena,
-    StanPokoju stan
+    int numer;
+    TypPokoju typ;
+    int pojemnosc;
+    int liczbaGosci;
+    double cena;
+    StanPokoju stan;
 };
 
-bool generujPokoj(Pokoj* pokoje, int ilosc, TypPokoju typ,
+bool generujPokoje(Pokoj* pokoje, int ilosc, TypPokoju typ,
                     int pojemnosc, double cena, int liczbaPokojow, int& utworzonePokoje);
 
 Pokoj* znajdzPokoj(Pokoj* pokoje, int liczbaPokojow, int liczbaGosci);

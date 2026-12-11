@@ -8,7 +8,7 @@ std::string nazwaTypu(TypPokoju typ) {
             return "Jednoosobowy";
         case TypPokoju::DWUOSOBOWY:
             return "Dwuosobowy";
-        case TypPokoju::DWUOSOBOWY_DOSTAWKA;
+        case TypPokoju::DWUOSOBOWY_DOSTAWKA:
             return "Dwuosobowy z dostawka";
         case TypPokoju::CZTEROOSOBOWY:
             return "Czteroosobowy";

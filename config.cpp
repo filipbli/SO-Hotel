@@ -43,7 +43,7 @@ bool wczytajKonfiguracje(int argc, char* argv[], Konfiguracja& config) {
     
     config.liczbaPokojow = config.X1 + config.X2 + config.X3 + config.X4 + config.X5;
 
-    if (liczbaPokojow <= 0 || liczbaPokojow > 60000) {
+    if (config.liczbaPokojow <= 0 || config.liczbaPokojow > 60000) {
         std::cerr << "Niepoprawna liczba pokojow" << std::endl;
         return false;
     }
