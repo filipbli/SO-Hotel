@@ -34,7 +34,7 @@ std::string nazwaStanu(StanPokoju stan) {
     }
 }
 
-bool generujPokoj(Pokoj* pokoje, int ilosc, TypPokoju typ,
+bool generujPokoje(Pokoj* pokoje, int ilosc, TypPokoju typ,
     int pojemnosc, double cena, int liczbaPokojow, int& utworzonePokoje) {
 
     if (pokoje == nullptr) {
@@ -52,7 +52,7 @@ bool generujPokoj(Pokoj* pokoje, int ilosc, TypPokoju typ,
         return false;
     }
     
-    for (size_t i = utworzonePokoje; i < ilosc + utworzonePokoje; i++) {
+    for (std::size_t i = utworzonePokoje; i < ilosc + utworzonePokoje; i++) {
         pokoje[i].numer = i;
         pokoje[i].typ = typ;
         pokoje[i].pojemnosc = pojemnosc;
@@ -77,7 +77,7 @@ Pokoj* znajdzPokoj(Pokoj* pokoje, int liczbaPokojow, int liczbaGosci) {
         return nullptr;
     }
 
-    for (size_t i = 0; i < liczbaPokojow; i++) {
+    for (std::size_t i = 0; i < liczbaPokojow; i++) {
         if (pokoje[i].stan == StanPokoju::WOLNY && pokoje[i].pojemnosc >= liczbaGosci) {
             return &pokoje[i];
         }
