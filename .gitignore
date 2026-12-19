@@ -67,6 +67,12 @@ vcpkg_installed/
 Testing/
 .cache/
 
-/hotel
+/main
+/kierownik
+/recepcja
+/klient
+/kucharz
+/obsluga_pieter
+/obsluga_techniczna
 *.ii
 *.s
