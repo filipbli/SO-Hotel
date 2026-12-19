@@ -6,6 +6,13 @@
 #include "config.h"
 #include "procesy.h"
 
+std::vector<Pracownik> pracownicy {
+	{"recepcja", "./recepcja", -1},
+	{"kucharz", "./kucharz", -1},
+	{"obsluga_pieter", "./obsluga_pieter", -1},
+	{"obsluga_techniczna", "./obsluga_techniczna", -1}
+};
+
 int main(int argc, char* argv[]) {
     Konfiguracja config{};
 
@@ -53,17 +60,14 @@ int main(int argc, char* argv[]) {
 
     int kodZakonczenia = 0;
 
-    //Recepcja
-    pid_t pidRecepcja = uruchomProces("./recepcja", "recepcja");
+    //Tworzenie dzialow hotelu
+    for (Pracownik& pracownik : pracownicy) {
+	pracownik.pid = uruchomProces(pracownik.sciezka, pracownik.nazwa);
 
-    //Kucharz
-    pid_t pidKucharz = uruchomProces("./kucharz", "kucharz");
-    
-    //Obsluga pieter
-    pid_t pidObslugaPieter = uruchomProces("./obsluga_pieter", "obsluga_pieter");
-
-    //Obsluga Techniczna
-    pid_t pidObslugaTechniczna = uruchomProces("./obsluga_techniczna", "obsluga_techniczna");
+	if (pracownik.pid == -1) {
+		kodZakonczenia = 1;
+	}
+    }
 
     //Klienci
     std::vector<pid_t> klienci;
@@ -79,29 +83,22 @@ int main(int argc, char* argv[]) {
         klienci.push_back(klient);
     }
 
-    //Zakonczenie Recepcji
-    if (!oczekujNaProces(pidRecepcja, "Recepcja")) {
-        kodZakonczenia = 1;
-    }
-
-    //Zakonczenie Kucharz
-    if (!oczekujNaProces(pidKucharz, "Kucharz")) {
-        kodZakonczenia = 1;
-    }
-
-    //Zakonczenie Obsluga pieter
-    if (!oczekujNaProces(pidObslugaPieter, "Obsluga pieter")) {
-        kodZakonczenia = 1;
-    }
-
-    if (!oczekujNaProces(pidObslugaTechniczna, "Obsluga techniczna")) {
-        kodZakonczenia = 1;
-    }
-
+    //Oczekiwanie na zakonczenie procesu klientow
     for (pid_t klient : klienci) {
         if (!oczekujNaProces(klient, "Klient")) {
             kodZakonczenia = 1;
         }
+    }
+
+    //Oczekiwanie na zakonczenie dzialow hotelu
+    for (const Pracownik& pracownik : pracownicy) {
+	if (pracownik.pid == -1) {
+	    continue;
+	}
+
+	if (!oczekujNaProces(pracownik.pid, pracownik.nazwa)) {
+	    kodZakonczenia = 1;
+	}
     }
 
     std::cout << "[Kierownik] Zamykam hotel" << std::endl;
