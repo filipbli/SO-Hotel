@@ -38,7 +38,7 @@ int main(int argc, char* argv[]) {
         config.liczbaPokojow, utworzonePokoje) ||
         !generujPokoje(pokoje, config.X4, TypPokoju::CZTEROOSOBOWY, 4, 400.0,
         config.liczbaPokojow, utworzonePokoje) ||
-        !generujPokoje(pokoje, config.X5, TypPokoju::APARTAMENT, 5, 600.0,
+        !generujPokoje(pokoje, config.X5, TypPokoju::APARTAMENT, 6, 600.0,
         config.liczbaPokojow, utworzonePokoje)) {
 
         std::cerr << "Blad generowania pokoji hotelowych" << std::endl;
@@ -60,13 +60,22 @@ int main(int argc, char* argv[]) {
 
     int kodZakonczenia = 0;
 
+    std::vector<pid_t> pracownicy;
+
     //Tworzenie dzialow hotelu
     for (Pracownik& pracownik : pracownicy) {
-	pracownik.pid = uruchomProces(pracownik.sciezka, pracownik.nazwa);
+        pracownik.pid = uruchomProces(pracownik.sciezka, pracownik.nazwa);
 
-	if (pracownik.pid == -1) {
-		kodZakonczenia = 1;
-	}
+        if (pracownik.pid == -1) {
+            zakonczProcesy(pracownicy);
+
+            delete[] pokoje;
+            pokoje = nullptr;
+
+            return 1;
+        }
+
+        pracownicy.push_back(pracownik.pid);
     }
 
     //Klienci
@@ -92,13 +101,13 @@ int main(int argc, char* argv[]) {
 
     //Oczekiwanie na zakonczenie dzialow hotelu
     for (const Pracownik& pracownik : pracownicy) {
-	if (pracownik.pid == -1) {
-	    continue;
-	}
+        if (pracownik.pid == -1) {
+            continue;
+        }
 
-	if (!oczekujNaProces(pracownik.pid, pracownik.nazwa)) {
-	    kodZakonczenia = 1;
-	}
+        if (!oczekujNaProces(pracownik.pid, pracownik.nazwa)) {
+            kodZakonczenia = 1;
+        }
     }
 
     std::cout << "[Kierownik] Zamykam hotel" << std::endl;

@@ -81,3 +81,29 @@ bool oczekujNaProces(pid_t pid, const std::string& nazwaProcesu) {
 
 	return false;
 }
+
+void zakonczProcesy(const std::vector<pid_t>& procesy) {
+	for (pid_t proces : procesy) {
+		if (proces <= 0) continue;
+
+		if (kill(proces, SIGTERM) == -1) {
+			if (errno != ESRCH) {
+				perror("kill");
+			}
+		}
+	}
+
+	for (pid_t proces : procesy) {
+		if (proces <= 0) continue;
+
+		pid_t wynik;
+
+		do {
+			wynik = waitpid(proces, nullptr, 0);
+		} while (wynik == -1 && errno == EINTR);
+
+		if (wynik == -1) {
+			perror("waitpid");
+		}
+	}
+}
