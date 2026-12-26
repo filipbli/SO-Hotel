@@ -12,7 +12,7 @@ struct Pracownik {
 	pid_t pid;
 };
 
-pid_t uruchomProces(const std::string& sciezkaProgramu, const std::string& program);
+pid_t uruchomProces(const std::string& sciezkaProgramu, const std::string& program, int shmID, int liczbaPokojow);
 pid_t uruchomKlienta(int numerKlienta);
 bool oczekujNaProces(pid_t pid, const std::string& nazwaProcesu);
 void zakonczProcesy(const std::vector<pid_t>& procesy);

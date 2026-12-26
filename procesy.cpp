@@ -1,11 +1,20 @@
-#include "iostream"
+#include <iostream>
 #include "procesy.h"
 #include <cerrno>
 #include <sys/wait.h>
 #include <cstdio>
+#include <string>
 
 pid_t uruchomProces(const std::string& sciezkaProgramu, 
-	const std::string& program) {
+	const std::string& program, int shmID, int liczbaPokojow) {
+	if (shmID < 0 || liczbaPokojow < 0) {
+		std::cerr << "Niepoprawne dane" << std::endl;
+		return -1;
+	}
+
+	std::string pamiec = std::to_string(shmID);
+	std::string pokoje = std::to_string(liczbaPokojow);
+	
 	pid_t pid = fork();
 
 	if (pid == -1) {
@@ -14,7 +23,7 @@ pid_t uruchomProces(const std::string& sciezkaProgramu,
 	}
 
 	if (pid == 0) {
-		execl(sciezkaProgramu.c_str(), program.c_str(), static_cast<char*>(nullptr));
+		execl(sciezkaProgramu.c_str(), program.c_str(), pamiec.c_str(), pokoje.c_str(), static_cast<char*>(nullptr));
 
 		perror("execl");
 		_exit(127);

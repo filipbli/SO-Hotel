@@ -5,6 +5,7 @@
 #include "pokoj.h"
 #include "config.h"
 #include "procesy.h"
+#include "pamiec.h"
 
 std::vector<Pracownik> pracownicy {
 	{"recepcja", "./recepcja", -1},
@@ -20,12 +21,22 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    Pokoj* pokoje = new (std::nothrow) Pokoj[config.liczbaPokojow];
+    std::size_t rozmiar = config.liczbaPokojow * sizeof(Pokoj);
 
-    if (pokoje == nullptr) {
-        std::cerr << "Blad alokacji pamieci" << std::endl;
+    int shmID = utworzPamiec(rozmiar);
+
+    if (shmID == -1) {
         return 1;
     }
+
+    void* adres = podlaczPamiec(shmID);
+
+    if (adres == nullptr) {
+        usunPamiec(shmID);
+        return 1;
+    }
+
+    Pokoj* pokoje = new (adres) Pokoj[config.liczbaPokojow]{};
 
     int utworzonePokoje = 0;
 
@@ -43,7 +54,8 @@ int main(int argc, char* argv[]) {
 
         std::cerr << "Blad generowania pokoji hotelowych" << std::endl;
 
-        delete[] pokoje;
+        odlaczPamiec(adres);
+        usunPamiec(shmID);
         pokoje = nullptr;
         return 1;
     }
@@ -60,22 +72,23 @@ int main(int argc, char* argv[]) {
 
     int kodZakonczenia = 0;
 
-    std::vector<pid_t> pracownicy;
+    std::vector<pid_t> procesy;
 
     //Tworzenie dzialow hotelu
     for (Pracownik& pracownik : pracownicy) {
-        pracownik.pid = uruchomProces(pracownik.sciezka, pracownik.nazwa);
+        pracownik.pid = uruchomProces(pracownik.sciezka, pracownik.nazwa, shmID, config.liczbaPokojow);
 
         if (pracownik.pid == -1) {
-            zakonczProcesy(pracownicy);
+            zakonczProcesy(procesy);
 
-            delete[] pokoje;
+            odlaczPamiec(adres);
+            usunPamiec(shmID);
             pokoje = nullptr;
 
             return 1;
         }
 
-        pracownicy.push_back(pracownik.pid);
+        procesy.push_back(pracownik.pid);
     }
 
     //Klienci
@@ -110,10 +123,27 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    std::cout << "[Kierownik] Zamykam hotel" << std::endl;
+    std::cout << "[Kierownik] Stan hotelu: " << std::endl;
+    
+    for (std::size_t i = 0; i < config.liczbaPokojow; i++) {
+        wyswietlPokoj(pokoje[i]);
+    }
 
-    delete[] pokoje;
-    pokoje = nullptr;
+    if (odlaczPamiec(adres)) {
+        std::cout << "[Kierownik] Poprawnie odlaczono pamiec" << std::endl;
+    } else {
+        std::cout << "[Kierownik] Blad przy odlaczaniu pamieci" << std::endl;
+        kodZakonczenia = 1;
+    }
+
+    if (usunPamiec(shmID)) {
+        std::cout << "[Kierownik] Poprawnie usunieto pamiec" << std::endl;
+    } else {
+        std::cout << "[Kierownik] Blad przy usuwaniu pamieci" << std::endl;
+        kodZakonczenia = 1;
+    }
+
+    std::cout << "[Kierownik] Zamykam hotel" << std::endl;
 
     return kodZakonczenia;
 }
