@@ -6,6 +6,7 @@
 #include "config.h"
 #include "procesy.h"
 #include "pamiec.h"
+#include "semafory.h"
 
 std::vector<Pracownik> pracownicy {
 	{"recepcja", "./recepcja", -1},
@@ -38,6 +39,23 @@ int main(int argc, char* argv[]) {
 
     Pokoj* pokoje = new (adres) Pokoj[config.liczbaPokojow]{};
 
+    int semID = utworzSemafory(1);
+
+    if (semID == -1) {
+        odlaczPamiec(adres);
+        usunPamiec(shmID);
+        pokoje = nullptr;
+        return 1;
+    }
+
+    if (!ustawSemafor(semID, 0, 1)) {
+        odlaczPamiec(adres);
+        usunPamiec(shmID);
+        usunSemafory(semID);
+        pokoje = nullptr;
+        return 1;
+    }
+
     int utworzonePokoje = 0;
 
     //Generowanie pokojów
@@ -56,6 +74,7 @@ int main(int argc, char* argv[]) {
 
         odlaczPamiec(adres);
         usunPamiec(shmID);
+        usunSemafory(semID);
         pokoje = nullptr;
         return 1;
     }
@@ -76,13 +95,14 @@ int main(int argc, char* argv[]) {
 
     //Tworzenie dzialow hotelu
     for (Pracownik& pracownik : pracownicy) {
-        pracownik.pid = uruchomProces(pracownik.sciezka, pracownik.nazwa, shmID, config.liczbaPokojow);
+        pracownik.pid = uruchomProces(pracownik.sciezka, pracownik.nazwa, shmID, config.liczbaPokojow, semID);
 
         if (pracownik.pid == -1) {
             zakonczProcesy(procesy);
 
             odlaczPamiec(adres);
             usunPamiec(shmID);
+            usunSemafory(semID);
             pokoje = nullptr;
 
             return 1;
@@ -140,6 +160,13 @@ int main(int argc, char* argv[]) {
         std::cout << "[Kierownik] Poprawnie usunieto pamiec" << std::endl;
     } else {
         std::cout << "[Kierownik] Blad przy usuwaniu pamieci" << std::endl;
+        kodZakonczenia = 1;
+    }
+
+    if (usunSemafory(semID)) {
+        std::cout << "[Kierownik] Poprawnie usunieto semafory" << std::endl;
+    } else {
+        std::cout << "[Kierownik] Blad przy usuwaniu semaforow" << std::endl;
         kodZakonczenia = 1;
     }
 
